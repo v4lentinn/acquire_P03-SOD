@@ -1,7 +1,7 @@
 const { fetchKunna } = require("../services/kunnaService");
-const TrainingData = require("../models/TrainingData"); // Importamos el modelo
+const TrainingData = require("../models/TrainingData");
 
-// Lógica de fechas (la misma de antes)
+// Lógica de fechas
 function calculateWindows() {
     const now = new Date();
     const hour = now.getHours();
@@ -31,27 +31,20 @@ async function acquire(req, res) {
         // 2. Pedir datos a Kunna
         const rawData = await fetchKunna(timeStart, timeEnd);
         
-        // Validación básica: Necesitamos al menos 3 datos para las features t, t-1, t-2
         const values = rawData.values || [];
         if (values.length < 3) {
             return res.status(400).json({ error: "No hay suficientes datos en Kunna para generar features" });
         }
 
-        // 3. CONSTRUCCIÓN DE FEATURES (Según MLP.pdf)
-        // Tomamos los últimos 3 valores recibidos (asumiendo orden cronológico)
-        // Ojo: Kunna suele devolver DESC (el 0 es el más reciente). 
-        // Vamos a coger los 3 primeros del array (los más recientes).
-        const last3Values = values.slice(0, 3).map(v => v[2]); // v[2] es el valor de consumo
-        const last3Dates = values.slice(0, 3).map(v => v[0]);  // v[0] es la fecha
+        const last3Values = values.slice(0, 3).map(v => v[2]);
+        const last3Dates = values.slice(0, 3).map(v => v[0]); 
 
-        // Features de calendario basadas en el targetDate
-        // OJO: targetDate es medianoche local.
-        const f_hora = 23; // Siempre predecimos para el final del día o una hora fija según tu ejemplo (usamos 23 por el ejemplo)
-        const f_diaSemana = targetDate.getDay(); // 0-6
-        const f_mes = targetDate.getMonth() + 1; // 1-12
-        const f_diaMes = targetDate.getDate();   // 1-31
+        const f_hora = 23;
+        const f_diaSemana = targetDate.getDay();
+        const f_mes = targetDate.getMonth() + 1;
+        const f_diaMes = targetDate.getDate();
 
-        // Array final de 7 features: [t, t-1, t-2, hora, diaSemana, mes, diaMes]
+        // Array final de 7 features
         const features = [
             ...last3Values, // Los 3 consumos
             f_hora,

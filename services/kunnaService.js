@@ -1,15 +1,7 @@
-// services/kunnaService.js
-
-// Leemos las variables del entorno (o usamos las de fallback por si acaso)
 const KUNNA_URL = process.env.KUNNA_URL;
 const ALIAS = process.env.KUNNA_ALIAS || "6339651";
 
-/**
- * Llama a Kunna con un rango [timeStart, timeEnd]
- * y devuelve el objeto { columns, values }.
- */
 async function fetchKunna(timeStart, timeEnd) {
-  // Comprobación de seguridad
   if (!KUNNA_URL) {
       throw new Error("KUNNA_URL no está definida en el .env");
   }
@@ -50,5 +42,4 @@ async function fetchKunna(timeStart, timeEnd) {
   return result; // { columns, values }
 }
 
-// ¡No olvides exportar la función para que el controlador la pueda usar!
 module.exports = { fetchKunna };
